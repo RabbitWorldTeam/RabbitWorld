@@ -7,7 +7,7 @@
 - `manifest.json` 固定 Minecraft、NeoForge 和 CurseForge 下载项的版本。
 - `overrides/config/` 包含整合包配置。周常由服务端通过 RabbitQuest 数据包提供。
 - `overrides/kubejs/` 包含 KubeJS 脚本及资源。
-- Rabbit 系列 JAR 由构建脚本从各模组仓库的最新正式 GitHub Release 下载。
+- Rabbit 系列模组和 MTR 的 JAR 由构建脚本从各自仓库的最新正式 GitHub Release 下载。MTR 使用 [RabbitWorld Fork](https://github.com/Tsurumaki-Kokoro/Minecraft-Transit-Railway-RabbitWorld-Fork/releases/latest)。
 
 仓库只保留整合包所需文件。本地地图缓存、旧任务备份、Numen MCP 连接配置和 BlueMap SQL 连接配置由使用者自行管理。
 
@@ -23,4 +23,4 @@
 
 发布前更新 `manifest.json` 的版本，并在 [CHANGELOG.md](CHANGELOG.md) 添加对应的二级标题（例如 `## 2.1.1`）和改动说明。工作流会检查标签与清单版本一致，并将该版本条目用作 Release 正文。缺少版本条目或条目为空时，发布任务会失败。
 
-客户端包包含 RabbitCore、RabbitQuest、RabbitTools 和 RabbitMine。构建脚本从各模组的最新正式发布中选取与整合包 Minecraft 版本匹配的 NeoForge JAR。构建新整合包前，请先通过 RabbitQuest 的 Release 工作流发布对应版本。
+客户端包包含 RabbitCore、RabbitQuest、RabbitTools、RabbitMine 和 MTR RabbitWorld Fork。构建脚本从各模组的最新正式发布中选取与整合包 Minecraft 版本匹配的 NeoForge JAR。构建新整合包前，请先通过 RabbitQuest 的 Release 工作流发布对应版本。

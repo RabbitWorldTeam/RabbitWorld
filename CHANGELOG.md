@@ -1,5 +1,12 @@
 # 更新日志
 
+## 2.3.0
+
+- 将 Minecraft Transit Railway 切换至 [RabbitWorld Fork](https://github.com/Tsurumaki-Kokoro/Minecraft-Transit-Railway-RabbitWorld-Fork/releases/tag/rabbitworld-v0.5.0)。整合包构建从 fork 的最新正式发布获取 Minecraft 1.21.1 / NeoForge JAR。
+- 改进线路图共线、分岔和站名排版，车厂编辑界面支持一键清空现实时刻表和游戏内时刻表。
+- 默认跳过首次启动的 MTR 警告倒计时，修复电梯渲染、半高站台门斜边和立即发车的跨日计算。
+- 从旧版原地升级时请确认 `mods/` 仅保留一个 MTR JAR。联机服务器需同步更换为同版 MTR。
+
 ## 2.2.2
 
 - 更新 RabbitQuest 至 1.0.2。商店目录上限提高到 1 MiB，修复导入建材预设后无法新增分类或保存商品的问题。

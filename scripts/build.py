@@ -4,6 +4,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -13,6 +14,7 @@ from urllib.request import Request, urlopen
 from zipfile import ZIP_DEFLATED, ZipFile, is_zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+MTR_REPOSITORY = "Tsurumaki-Kokoro/Minecraft-Transit-Railway-RabbitWorld-Fork"
 RABBIT_PROJECTS = {
     "RabbitCore": "rabbitcore",
     "RabbitQuest": "rabbitquest",
@@ -45,8 +47,10 @@ def download(url, target):
 def rabbit_mods(manifest, directory):
     minecraft = manifest["minecraft"]["version"]
     mods = {}
-    for project, mod_id in RABBIT_PROJECTS.items():
-        api = f"https://api.github.com/repos/RabbitWorldTeam/{project}/releases/latest"
+    repositories = {project: f"RabbitWorldTeam/{project}" for project in RABBIT_PROJECTS}
+    repositories["MTR"] = MTR_REPOSITORY
+    for project, repository in repositories.items():
+        api = f"https://api.github.com/repos/{repository}/releases/latest"
         request = Request(api, headers={"Accept": "application/vnd.github+json"})
         try:
             with urlopen(request, timeout=60) as response:
@@ -55,12 +59,22 @@ def rabbit_mods(manifest, directory):
             if error.code == 404:
                 raise ValueError(f"{project} has no published stable GitHub Release.") from error
             raise
-        version = release["tag_name"].removeprefix("v")
-        name = f"{mod_id}-{minecraft}-neoforge-{version}.jar"
-        assets = [asset for asset in release["assets"] if asset["name"] == name]
-        if len(assets) != 1:
-            raise ValueError(f"{project} {release['tag_name']} is missing the expected asset {name}.")
+        if project == "MTR":
+            pattern = rf"MTR-neoforge-[A-Za-z0-9._-]+\+{re.escape(minecraft)}\.jar"
+            assets = [asset for asset in release["assets"] if re.fullmatch(pattern, asset["name"])]
+            if len(assets) != 1:
+                raise ValueError(
+                    f"MTR {release['tag_name']} must have exactly one NeoForge JAR "
+                    f"for Minecraft {minecraft}; found {len(assets)}."
+                )
+        else:
+            version = release["tag_name"].removeprefix("v")
+            name = f"{RABBIT_PROJECTS[project]}-{minecraft}-neoforge-{version}.jar"
+            assets = [asset for asset in release["assets"] if asset["name"] == name]
+            if len(assets) != 1:
+                raise ValueError(f"{project} {release['tag_name']} is missing the expected asset {name}.")
         asset = assets[0]
+        name = asset["name"]
         target = directory / name
         if target.name != name:
             raise ValueError(f"Invalid release asset name: {name}")

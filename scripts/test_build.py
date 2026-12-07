@@ -30,11 +30,20 @@ class RabbitReleaseTests(unittest.TestCase):
 
     def release(self, request, timeout):
         project = request.full_url.split("/")[-3]
-        mod_id = build.RABBIT_PROJECTS[project]
-        name = f"{mod_id}-1.21.1-neoforge-1.2.3.jar"
-        return io.BytesIO(json.dumps({"tag_name": "v1.2.3", "assets": [{
+        if project == "Minecraft-Transit-Railway-RabbitWorld-Fork":
+            self.assertEqual(
+                request.full_url,
+                "https://api.github.com/repos/Tsurumaki-Kokoro/"
+                "Minecraft-Transit-Railway-RabbitWorld-Fork/releases/latest",
+            )
+            tag = "rabbitworld-v0.5.0"
+            name = "MTR-neoforge-4.1.0-beta.2.rabbitworld.5+1.21.1.jar"
+        else:
+            tag = "v1.2.3"
+            name = f"{build.RABBIT_PROJECTS[project]}-1.21.1-neoforge-1.2.3.jar"
+        return io.BytesIO(json.dumps({"tag_name": tag, "assets": [{
             "name": name,
-            "browser_download_url": f"https://github.com/example/releases/download/v1.2.3/{name}",
+            "browser_download_url": f"https://github.com/example/releases/download/{tag}/{name}",
             "digest": "sha256:" + hashlib.sha256(self.jar_bytes).hexdigest(),
         }]}).encode())
 
@@ -48,8 +57,9 @@ class RabbitReleaseTests(unittest.TestCase):
                 patch.object(build, "download", side_effect=download):
             mods = build.rabbit_mods(self.manifest, self.root)
             build.build_client(client, mods)
-        self.assertEqual(api.call_count, 4)
-        self.assertEqual(set(mods), {"RabbitCore", "RabbitQuest", "RabbitTools", "RabbitMine"})
+        self.assertEqual(api.call_count, 5)
+        self.assertEqual(set(mods), {"RabbitCore", "RabbitQuest", "RabbitTools", "RabbitMine", "MTR"})
+        self.assertEqual(mods["MTR"].name, "MTR-neoforge-4.1.0-beta.2.rabbitworld.5+1.21.1.jar")
 
         with ZipFile(client) as client_zip:
             jar_paths = {f"overrides/mods/{jar.name}" for jar in mods.values()}
